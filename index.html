@@ -1,94 +1,808 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meta Pixel 测试页面</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .button {
-            padding: 10px 20px;
-            margin: 10px;
-            background-color: #1877f2;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        .button:hover {
-            background-color: #166fe5;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Pixel Diagnostic Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    h1 { font-size: 22px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin: 0 0 10px; color: #000; }
+
+    .header {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .header .pixel-code { color: #4da8a0; font-weight: bold; font-family: monospace; }
+
+    .section {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* --- Rule Row: vertical, left button + right payload --- */
+    .rule {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #eee;
+      background: #fafafa;
+      gap: 12px;
+    }
+    .rule:hover { background: #f5f5f5; border-color: #ddd; }
+    .rule-left {
+      flex: 0 0 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rule-right {
+      flex: 1;
+      min-width: 0;
+    }
+    .rule-event {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+    }
+    .rule-issue {
+      font-family: monospace;
+      font-size: 11px;
+      color: #b05a60;
+      background: #f8ecee;
+      padding: 1px 6px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .rule-issue.ok {
+      color: #4a8e88;
+      background: #eaf5f4;
+    }
+
+    button {
+      font-size: 12px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { opacity: 1; }
+    .btn-fire { background: #5bb8b2; color: #fff; }
+    .btn-diag { background: #c47a80; color: #fff; }
+
+    /* --- Payload display --- */
+    .payload {
+      font-family: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #555;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .payload .k { color: #7a4a4a; }
+    .payload .v { color: #3d6b3d; }
+    .payload .v-str { color: #8a6535; }
+    .payload .v-missing { color: #b05a60; font-weight: 600; background: #f8ecee; padding: 0 3px; border-radius: 2px; }
+    .payload .v-invalid { color: #b05a60; font-weight: 600; background: #f8ecee; padding: 0 3px; border-radius: 2px; }
+    .payload .comment { color: #aaa; font-style: italic; }
+
+    /* --- Event Log --- */
+    .log-area {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'SF Mono', 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 350px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .log-entry { margin-bottom: 3px; }
+    .log-time { color: #6A9955; }
+    .log-event { color: #569CD6; font-weight: bold; }
+    .log-props { color: #CE9178; }
+    .log-clear {
+      background: #444;
+      color: #ccc;
+      font-size: 11px;
+      padding: 4px 10px;
+      float: right;
+      margin-bottom: 8px;
+    }
+
+    .fire-all-row {
+      margin-bottom: 10px;
+    }
+  </style>
 </head>
 <body>
-    <h1>Meta Pixel 测试页面</h1>
-    
-    <!-- Meta Pixel Code -->
-    <script>
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
 
-        // 添加用户信息
-        const userData = {
-            em: 'jason.li@gmail.com',    // 邮箱
-            ph: '13800138000',         // 电话
-            fn: 'Zhang',               // 名
-            ln: 'San',                 // 姓
-            ge: 'm',                   // 性别
-            db: '19900101',            // 生日
-            ct: 'Shanghai',            // 城市
-            st: 'Shanghai',            // 省份
-            zp: '200000'               // 邮编
-        };
+<!-- TikTok Pixel Code Start -->
+<script>
+  // Read pixel code from URL query param, redirect to add default if missing
+  var _url = new URL(location.href);
+  var _pixelCode = _url.searchParams.get('pixel');
+  if (!_pixelCode) {
+    _url.searchParams.set('pixel', 'D932R13C77UB3EFMUE2G');
+    location.replace(_url.href);
+  }
 
-        fbq('init', '1584501022259891', userData);
-        fbq('track', 'PageView');
-    </script>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1584501022259891&ev=PageView&noscript=1"
-    /></noscript>
-    <!-- End Meta Pixel Code -->
+!function (w, d, t) {
+  w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
+var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
+;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
 
-    <div>
-        <h2>测试事件按钮</h2>
-        <button class="button" onclick="fbq('track', 'ViewContent', {
-            content_name: '测试内容',
-            ...userData
-        })">测试 ViewContent</button>
-        <button class="button" onclick="fbq('track', 'AddToCart', {
-            content_type: 'product',
-            content_ids: ['123'],
-            ...userData
-        })">测试 AddToCart</button>
-        <button class="button" onclick="fbq('track', 'Purchase', {
-            currency: 'USD',
-            value: 99.99,
-            ...userData
-        })">测试 Purchase</button>
-        <button class="button" onclick="fbq('track', 'Lead', userData)">测试 Lead</button>
-        <button class="button" onclick="fbq('track', 'CompleteRegistration', userData)">测试 CompleteRegistration</button>
+  ttq.load(_pixelCode);
+  ttq.page();
+}(window, document, 'ttq');
+</script>
+<!-- TikTok Pixel Code End -->
+
+<div class="header">
+  <h1>TikTok Pixel Diagnostic Test</h1>
+  <p>Pixel Code: <span class="pixel-code" id="pixelDisplay"></span>
+     &nbsp;|&nbsp; Page: <span id="pageUrl" style="font-size:12px;color:#999;"></span></p>
+  <p style="font-size:11px; color:#aaa; margin-top:4px;">Usage: <code>?pixel=YOUR_PIXEL_CODE</code> to override</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- 1. Diagnostic Issue Triggers                                  -->
+<!-- ============================================================ -->
+<div class="section">
+  <div class="section-title">Diagnostic Issue Triggers</div>
+
+  <!-- MISSING_VERTICAL_FUNNEL_EVENTS -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">MISSING_VERTICAL_FUNNEL_EVENTS</span>
+      <button class="btn-diag" onclick="triggerMissingFunnelEvents()">ViewContent</button>
     </div>
-
-    <div>
-        <h2>事件说明</h2>
-        <ul>
-            <li>ViewContent: 查看内容事件</li>
-            <li>AddToCart: 添加购物车事件</li>
-            <li>Purchase: 购买事件（带有金额信息）</li>
-            <li>Lead: 潜在客户事件</li>
-            <li>CompleteRegistration: 完成注册事件</li>
-        </ul>
+    <div class="rule-right">
+      <div class="payload"><span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">content_id</span>: <span class="v-str">"item_001"</span>
+<span class="comment">// only ViewContent, no AddToCart/InitiateCheckout/Purchase → funnel incomplete</span></div>
     </div>
+  </div>
+
+  <!-- V2_MISSING_PII -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_PII</span>
+      <button class="btn-diag" onclick="triggerMissingPII()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: <span class="v-missing">NOT CALLED</span>
+<span class="k">content_id</span>: <span class="v-str">"product_001"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v">100</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_001"</span>, quantity: <span class="v">1</span>, price: <span class="v">100</span> }]</div>
+    </div>
+  </div>
+
+  <!-- V2_INVALID_EMAIL -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_INVALID_EMAIL</span>
+      <button class="btn-diag" onclick="triggerInvalidEmail()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-invalid">"undefined"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_002"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v">89</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_002"</span>, quantity: <span class="v">1</span>, price: <span class="v">89</span> }]
+<span class="comment">// "undefined" sha256 在 EmailHardCodeSet 中 → label=invalid</span></div>
+    </div>
+  </div>
+
+  <!-- V2_INVALID_PHONE_NUMBER -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_INVALID_PHONE_NUMBER</span>
+      <button class="btn-diag" onclick="triggerInvalidPhone()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"real@example.com"</span>, phone_number: <span class="v-invalid">"undefined"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_003"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v">78</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_003"</span>, quantity: <span class="v">1</span>, price: <span class="v">78</span> }]</div>
+    </div>
+  </div>
+
+  <!-- V2_MISSING_VALUE -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_VALUE</span>
+      <button class="btn-diag" onclick="triggerMissingValue()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_004"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_004"</span>, quantity: <span class="v">1</span>, price: <span class="v">67</span> }]</div>
+    </div>
+  </div>
+
+  <!-- V2_MISSING_CURRENCY_CODE -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_CURRENCY_CODE</span>
+      <button class="btn-diag" onclick="triggerMissingCurrency()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_005"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">value</span>: <span class="v">56</span>
+<span class="k">currency</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_005"</span>, quantity: <span class="v">1</span>, price: <span class="v">56</span> }]</div>
+    </div>
+  </div>
+
+  <!-- V2_INVALID_VALUE -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_INVALID_VALUE</span>
+      <button class="btn-diag" onclick="triggerInvalidValue()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_006"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v-invalid">-1.11</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_006"</span>, quantity: <span class="v">1</span>, price: <span class="v-invalid">-1</span> }]
+<span class="comment">// negative value is invalid</span></div>
+    </div>
+  </div>
+
+  <!-- V2_INVALID_CURRENCY_CODE -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_INVALID_CURRENCY_CODE</span>
+      <button class="btn-diag" onclick="triggerInvalidCurrency()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_id</span>: <span class="v-str">"product_007"</span>
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-invalid">"123"</span>
+<span class="k">value</span>: <span class="v">44</span>
+<span class="k">contents</span>: [{ content_id: <span class="v-str">"product_007"</span>, quantity: <span class="v">1</span>, price: <span class="v">44</span> }]
+<span class="comment">// 123 is not a valid ISO 4217 currency code</span></div>
+    </div>
+  </div>
+
+  <!-- V2_MISSING_CONTENT_ID -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_CONTENT_ID</span>
+      <button class="btn-diag" onclick="triggerMissingContentId()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"JPY"</span>
+<span class="k">value</span>: <span class="v-str">"400"</span>
+<span class="k">content_id</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [{ content_category: <span class="v-str">"購入完了"</span>, content_type: <span class="v-str">"product"</span>, quantity: <span class="v-str">"1"</span> }]
+<span class="comment">// contents item 缺 content_id → SLA label=missing</span></div>
+    </div>
+  </div>
+
+  <!-- V2_MISSING_CONTENT_ID (AddToCart) -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_CONTENT_ID</span>
+      <span style="font-size:10px; color:#999;">AddToCart</span>
+      <button class="btn-diag" onclick="triggerMissingContentIdATC()">AddToCart</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"JPY"</span>
+<span class="k">value</span>: <span class="v-str">"400"</span>
+<span class="k">content_id</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [{ content_category: <span class="v-str">"購入完了"</span>, content_type: <span class="v-str">"product"</span>, quantity: <span class="v-str">"1"</span> }]
+<span class="comment">// AddToCart event, contents item 缺 content_id</span></div>
+    </div>
+  </div>
+
+  <!-- V2_MISSING_CONTENT_ID (multi-contents, no content_id) -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MISSING_CONTENT_ID</span>
+      <span style="font-size:10px; color:#999;">multi-contents</span>
+      <button class="btn-diag" onclick="triggerMissingContentIdMulti()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
+<span class="k">currency</span>: <span class="v-str">"USD"</span>
+<span class="k">value</span>: <span class="v">150</span>
+<span class="k">content_id</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [
+  { content_type: <span class="v-str">"product"</span>, quantity: <span class="v">2</span>, price: <span class="v">50</span> },
+  { content_type: <span class="v-str">"product"</span>, quantity: <span class="v">1</span>, price: <span class="v">50</span> }
+]
+<span class="comment">// 2 contents items, none has content_id</span></div>
+    </div>
+  </div>
+
+  <!-- V2_MULTI_ISSUE (real-world: KE travel, 5 issues in 1 event) -->
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event" style="font-weight:700; color:#333; font-size:14px;">V2_MULTI_ISSUE</span>
+      <span style="font-size:10px; color:#999;">real-world KE</span>
+      <button class="btn-diag" onclick="triggerMultiIssueKE()">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="k">issues</span>: [<span class="v-invalid">V2_MISSING_CONTENT_ID</span>, <span class="v-invalid">V2_INVALID_CONTENT_TYPE_FOR_TRAVEL</span>, <span class="v-invalid">V2_INVALID_PHONE_NUMBER</span>, <span class="v-invalid">V2_MISSING_EMAIL</span>, <span class="v-invalid">INVALID_PHONE_NUMBER_INFORMATION</span>]
+<span class="k">identify()</span>: { phone_number: <span class="v-invalid">"invalid"</span> }
+<span class="k">content_type</span>: <span class="v-missing">MISSING</span>
+<span class="k">currency</span>: <span class="v-str">"KES"</span>
+<span class="k">value</span>: <span class="v-str">"94"</span>
+<span class="k">content_id</span>: <span class="v-missing">MISSING</span>
+<span class="k">contents</span>: [{ order_id: <span class="v-str">"1400507"</span> }]
+<span class="comment">// no content_id, no content_type, no email, invalid phone → 5 issues</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- 2. Funnel Events (Normal)                                     -->
+<!-- ============================================================ -->
+<div class="section">
+  <div class="section-title">Funnel Events — Normal (Commerce)</div>
+  <div class="fire-all-row">
+    <button class="btn-fire" onclick="fireFullFunnel()">▶ Full Funnel (all 5)</button>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">Pageview</span>
+      <span class="rule-issue ok">no props</span>
+      <button class="btn-fire" onclick="fire('Pageview')">ttq.page()</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="comment">// ttq.page() — no properties</span></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">ViewContent</span>
+      <button class="btn-fire" onclick="fire('ViewContent')">ViewContent</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-vc"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">AddToCart</span>
+      <button class="btn-fire" onclick="fire('AddToCart')">AddToCart</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-atc"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">InitiateCheckout</span>
+      <button class="btn-fire" onclick="fire('InitiateCheckout')">InitiateCheckout</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-ic"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">CompletePayment</span>
+      <button class="btn-fire" onclick="fire('CompletePayment')">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-cp"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 3. C&S / Auto / Travel Helper Events                          -->
+<!-- ============================================================ -->
+<div class="section">
+  <div class="section-title">Helper Events — C&S / Auto / Travel</div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">CompleteRegistration</span>
+      <span class="rule-issue ok">C&S lower funnel</span>
+      <button class="btn-fire" onclick="fireCS('CompleteRegistration')">CompleteRegistration</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-cs-cr"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">SubmitForm</span>
+      <span class="rule-issue ok">C&S lower funnel</span>
+      <button class="btn-fire" onclick="fireCS('SubmitForm')">SubmitForm</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-cs-sf"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">Subscribe</span>
+      <span class="rule-issue ok">C&S lower funnel</span>
+      <button class="btn-fire" onclick="fireCS('Subscribe')">Subscribe</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-cs-sub"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">Search</span>
+      <span class="rule-issue ok">Auto</span>
+      <button class="btn-fire" onclick="fireAuto('Search')">Search</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-auto-s"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">AddToWishlist</span>
+      <span class="rule-issue ok">Auto</span>
+      <button class="btn-fire" onclick="fireAuto('AddToWishlist')">AddToWishlist</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-auto-atw"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">Search</span>
+      <span class="rule-issue ok">Travel</span>
+      <button class="btn-fire" onclick="fireTravel('Search')">Search</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-travel-s"></div>
+    </div>
+  </div>
+
+  <div class="rule">
+    <div class="rule-left">
+      <span class="rule-event">CompletePayment</span>
+      <span class="rule-issue ok">Travel</span>
+      <button class="btn-fire" onclick="fireTravel('CompletePayment')">CompletePayment</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload" id="p-travel-cp"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 4. Custom Event                                               -->
+<!-- ============================================================ -->
+<div class="section">
+  <div class="section-title">Custom Event</div>
+  <div class="rule">
+    <div class="rule-left">
+      <input id="customEventName" type="text" placeholder="Event name" style="padding:5px 8px; font-size:12px; border:1px solid #ccc; border-radius:4px; width:170px;">
+      <button class="btn-fire" onclick="fireCustomEvent()">Custom Event</button>
+    </div>
+    <div class="rule-right">
+      <div class="payload"><span class="comment">// ttq.track(eventName) — no properties</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- 5. Event Log                                                  -->
+<!-- ============================================================ -->
+<div class="section">
+  <div class="section-title">Event Log <button class="log-clear" onclick="clearLog()">Clear</button></div>
+  <div id="eventLog" class="log-area"></div>
+</div>
+
+<script>
+  // ---- Page Info ----
+  document.getElementById('pageUrl').textContent = location.href;
+  document.getElementById('pixelDisplay').textContent = _pixelCode;
+
+  // ---- Event Logger ----
+  const MAX_LOG = 50;
+  const logEl = document.getElementById('eventLog');
+
+  function logEvent(eventName, props) {
+    const now = new Date();
+    const time = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+    const propsStr = props ? JSON.stringify(props) : '{}';
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = '<span class="log-time">[' + time + ']</span> ' +
+      '<span class="log-event">' + esc(eventName) + '</span> ' +
+      '<span class="log-props">' + esc(propsStr) + '</span>';
+    logEl.insertBefore(entry, logEl.firstChild);
+    while (logEl.children.length > MAX_LOG) logEl.removeChild(logEl.lastChild);
+    console.log('[Pixel]', eventName, props);
+  }
+
+  function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function clearLog() { logEl.innerHTML = ''; }
+
+  // ---- Payload Renderer ----
+  function renderPayload(elId, obj, pii) {
+    var piiLine = '';
+    if (pii) {
+      piiLine = '<span class="k">identify()</span>: { ' +
+        Object.keys(pii).map(function(k){ return '<span class="k">' + k + '</span>: ' + hlVal(pii[k]); }).join(', ') +
+        ' }\n';
+    }
+    document.getElementById(elId).innerHTML = piiLine + syntaxHL(obj);
+  }
+
+  function syntaxHL(obj, indent) {
+    indent = indent || 0;
+    var pad = '  '.repeat(indent);
+    var lines = [];
+    for (var k in obj) {
+      if (!obj.hasOwnProperty(k)) continue;
+      var v = obj[k];
+      if (Array.isArray(v)) {
+        lines.push(pad + '<span class="k">' + k + '</span>: [');
+        for (var i = 0; i < v.length; i++) {
+          if (typeof v[i] === 'object' && v[i] !== null) {
+            lines.push(pad + '  ' + hlObj(v[i]) + (i < v.length-1 ? ',' : ''));
+          } else {
+            lines.push(pad + '  ' + hlVal(v[i]) + (i < v.length-1 ? ',' : ''));
+          }
+        }
+        lines.push(pad + ']');
+      } else if (typeof v === 'object' && v !== null) {
+        lines.push(pad + '<span class="k">' + k + '</span>: ' + hlObj(v));
+      } else {
+        lines.push(pad + '<span class="k">' + k + '</span>: ' + hlVal(v));
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function hlObj(o) {
+    var parts = [];
+    for (var k in o) {
+      if (!o.hasOwnProperty(k)) continue;
+      parts.push('<span class="k">' + k + '</span>: ' + hlVal(o[k]));
+    }
+    return '{ ' + parts.join(', ') + ' }';
+  }
+
+  function hlVal(v) {
+    if (typeof v === 'string') return '<span class="v-str">"' + esc(v) + '"</span>';
+    if (typeof v === 'number') return '<span class="v">' + v + '</span>';
+    if (typeof v === 'boolean') return '<span class="v">' + v + '</span>';
+    return '<span class="v">' + String(v) + '</span>';
+  }
+
+  // ---- Common Props ----
+  var GOOD_PII = { email: 'test@example.com', phone_number: '+16505551234' };
+  var GOOD_CONTENTS = [{ content_id: 'product_12345', content_type: 'product', content_name: 'Test Product', quantity: 1, price: 50 }];
+
+  var GOOD_PROPS = {
+    content_id: 'product_12345',
+    content_type: 'product',
+    currency: 'USD',
+    value: 50,
+    contents: GOOD_CONTENTS,
+    quantity: 1,
+    price: 50,
+    description: 'Test product for diagnostic'
+  };
+
+  var CS_PROPS = { content_id: 'cs_001', content_type: 'service', currency: 'USD', value: 20 };
+  var AUTO_PROPS = { content_id: 'auto_001', content_type: 'product', currency: 'USD', value: 16, contents: [{ content_id: 'auto_001', quantity: 1, price: 16 }], query: 'test query' };
+  var TRAVEL_PROPS = { content_id: 'travel_001', content_type: 'hotel', currency: 'USD', value: 300, contents: [{ content_id: 'travel_001', content_type: 'hotel', quantity: 1, price: 300 }], query: 'test destination' };
+
+  // ---- PII helper ----
+  function identifyGoodPII() { ttq.identify(GOOD_PII); }
+  function identifyNoPII() {} // intentionally no identify call
+
+  // ---- Render payloads on load ----
+  renderPayload('p-vc', GOOD_PROPS, GOOD_PII);
+  renderPayload('p-atc', GOOD_PROPS, GOOD_PII);
+  renderPayload('p-ic', GOOD_PROPS, GOOD_PII);
+  renderPayload('p-cp', GOOD_PROPS, GOOD_PII);
+  renderPayload('p-cs-cr', CS_PROPS, GOOD_PII);
+  renderPayload('p-cs-sf', CS_PROPS, GOOD_PII);
+  renderPayload('p-cs-sub', CS_PROPS, GOOD_PII);
+  renderPayload('p-auto-s', AUTO_PROPS, GOOD_PII);
+  renderPayload('p-auto-atw', AUTO_PROPS, GOOD_PII);
+  renderPayload('p-travel-s', TRAVEL_PROPS, GOOD_PII);
+  renderPayload('p-travel-cp', TRAVEL_PROPS, GOOD_PII);
+
+  // ---- Fire Funnel Events (Normal) ----
+  function fire(event) {
+    if (event === 'Pageview') { ttq.page(); logEvent('Pageview', null); return; }
+    identifyGoodPII();
+    ttq.track(event, GOOD_PROPS);
+    logEvent(event, GOOD_PROPS);
+  }
+
+  function fireFullFunnel() {
+    fire('Pageview');
+    setTimeout(function(){ fire('ViewContent'); }, 200);
+    setTimeout(function(){ fire('AddToCart'); }, 400);
+    setTimeout(function(){ fire('InitiateCheckout'); }, 600);
+    setTimeout(function(){ fire('CompletePayment'); }, 800);
+  }
+
+  // ---- Diagnostic: MISSING_VERTICAL_FUNNEL_EVENTS ----
+  function triggerMissingFunnelEvents() {
+    var p = { content_type: 'product', content_id: 'item_001' };
+    ttq.track('ViewContent', p);
+    logEvent('ViewContent [MISSING_VERTICAL_FUNNEL_EVENTS]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_PII ----
+  function triggerMissingPII() {
+    // No identify() call → PII is missing
+    var p = { content_id: 'product_001', content_type: 'product', currency: 'USD', value: 100, contents: [{ content_id: 'product_001', quantity: 1, price: 100 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MISSING_PII]', p);
+  }
+
+  // ---- Diagnostic: V2_INVALID_EMAIL ----
+  function triggerInvalidEmail() {
+    ttq.identify({ email: 'undefined', phone_number: '+16505551234' });
+    var p = { content_id: 'product_002', content_type: 'product', currency: 'USD', value: 89, contents: [{ content_id: 'product_002', quantity: 1, price: 89 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_INVALID_EMAIL]', p);
+  }
+
+  // ---- Diagnostic: V2_INVALID_PHONE_NUMBER ----
+  function triggerInvalidPhone() {
+    ttq.identify({ email: 'real@example.com', phone_number: 'undefined' });
+    var p = { content_id: 'product_003', content_type: 'product', currency: 'USD', value: 78, contents: [{ content_id: 'product_003', quantity: 1, price: 78 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_INVALID_PHONE_NUMBER]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_VALUE ----
+  function triggerMissingValue() {
+    identifyGoodPII();
+    var p = { content_id: 'product_004', content_type: 'product', currency: 'USD', contents: [{ content_id: 'product_004', quantity: 1, price: 67 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MISSING_VALUE]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_CURRENCY_CODE ----
+  function triggerMissingCurrency() {
+    identifyGoodPII();
+    var p = { content_id: 'product_005', content_type: 'product', value: 56, contents: [{ content_id: 'product_005', quantity: 1, price: 56 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MISSING_CURRENCY_CODE]', p);
+  }
+
+  // ---- Diagnostic: V2_INVALID_VALUE ----
+  function triggerInvalidValue() {
+    identifyGoodPII();
+    var p = { content_id: 'product_006', content_type: 'product', currency: 'USD', value: -1.11, contents: [{ content_id: 'product_006', quantity: 1, price: -1 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_INVALID_VALUE]', p);
+  }
+
+  // ---- Diagnostic: V2_INVALID_CURRENCY_CODE ----
+  function triggerInvalidCurrency() {
+    identifyGoodPII();
+    var p = { content_id: 'product_007', content_type: 'product', currency: '123', value: 44, contents: [{ content_id: 'product_007', quantity: 1, price: 44 }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_INVALID_CURRENCY_CODE]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_CONTENT_ID ----
+  function triggerMissingContentId() {
+    identifyGoodPII();
+    // 复现真实 GTM 场景: contents item 有 content_category/content_type/quantity 但缺 content_id
+    var p = { currency: 'JPY', value: '400', contents: [{ content_category: '購入完了', content_type: 'product', quantity: '1' }] };
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MISSING_CONTENT_ID]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_CONTENT_ID (AddToCart) ----
+  function triggerMissingContentIdATC() {
+    identifyGoodPII();
+    var p = { currency: 'JPY', value: '400', contents: [{ content_category: '購入完了', content_type: 'product', quantity: '1' }] };
+    ttq.track('AddToCart', p);
+    logEvent('AddToCart [V2_MISSING_CONTENT_ID]', p);
+  }
+
+  // ---- Diagnostic: V2_MISSING_CONTENT_ID (multi-contents) ----
+  function triggerMissingContentIdMulti() {
+    identifyGoodPII();
+    var p = { content_type: 'product', currency: 'USD', value: 150, contents: [
+      { content_type: 'product', quantity: 2, price: 50 },
+      { content_type: 'product', quantity: 1, price: 50 }
+    ]};
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MISSING_CONTENT_ID multi-contents]', p);
+  }
+
+  // ---- Helper: C&S / Auto / Travel ----
+  function fireCS(event) { identifyGoodPII(); ttq.track(event, CS_PROPS); logEvent(event + ' (C&S)', CS_PROPS); }
+  function fireAuto(event) { identifyGoodPII(); ttq.track(event, AUTO_PROPS); logEvent(event + ' (Auto)', AUTO_PROPS); }
+  function fireTravel(event) { identifyGoodPII(); ttq.track(event, TRAVEL_PROPS); logEvent(event + ' (Travel)', TRAVEL_PROPS); }
+
+  // ---- Custom Event ----
+  function fireCustomEvent() {
+    var name = document.getElementById('customEventName').value || 'CustomEvent';
+    ttq.track(name);
+    logEvent(name + ' (custom)', null);
+  }
+
+  // ---- Diagnostic: V2_MULTI_ISSUE (real-world KE case) ----
+  function triggerMultiIssueKE() {
+    // ttq.identify({ phone_number: 'invalid' });
+    identifyGoodPII();
+    // var p = { currency: 'KES', value: '94', contents: [{ order_id: '1400507' }], order_id: '1400507' };
+    var p = { currency: 'KES' , value: '94'};
+    ttq.track('CompletePayment', p);
+    logEvent('CompletePayment [V2_MULTI_ISSUE KE: MISSING_CONTENT_ID + INVALID_CONTENT_TYPE_FOR_TRAVEL + INVALID_PHONE + MISSING_EMAIL]', p);
+  }
+
+  // ---- Initial log ----
+  logEvent('Pageview (auto)', null);
+</script>
+
 </body>
 </html>
