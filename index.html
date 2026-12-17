@@ -144,6 +144,10 @@
     .fire-all-row {
       margin-bottom: 10px;
     }
+    .pii-inputs { display: flex; flex-wrap: wrap; gap: 12px; }
+    .pii-inputs label { flex: 1 1 240px; font-size: 13px; font-weight: 600; }
+    .pii-inputs input { display: block; width: 100%; padding: 8px 10px; margin-top: 4px; border: 1px solid #ccc; border-radius: 4px; font: inherit; font-weight: 400; }
+    .pii-help { font-size: 12px; color: #777; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -180,6 +184,19 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 <!-- 1. Diagnostic Issue Triggers                                  -->
 <!-- ============================================================ -->
 <div class="section">
+  <div class="section-title">Event Identity — Email / Phone</div>
+  <div class="pii-inputs">
+    <label for="piiEmail">Email
+      <input id="piiEmail" type="email" placeholder="Enter test email" autocomplete="off">
+    </label>
+    <label for="piiPhone">Phone
+      <input id="piiPhone" type="tel" placeholder="Enter phone with country code (e.g. +44…)" autocomplete="off">
+    </label>
+  </div>
+  <p class="pii-help">Events use the current inputs immediately. Empty fields are omitted. Missing / invalid PII cases keep their special values. To test missing PII, reload this page and run that case before other events.</p>
+</div>
+
+<div class="section">
   <div class="section-title">Diagnostic Issue Triggers</div>
 
   <!-- MISSING_VERTICAL_FUNNEL_EVENTS -->
@@ -189,7 +206,8 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingFunnelEvents()">ViewContent</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">content_type</span>: <span class="v-str">"product"</span>
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
+<span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">content_id</span>: <span class="v-str">"item_001"</span>
 <span class="comment">// only ViewContent, no AddToCart/InitiateCheckout/Purchase → funnel incomplete</span></div>
     </div>
@@ -218,7 +236,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerInvalidEmail()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-invalid">"undefined"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-invalid">"undefined"</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_002"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"USD"</span>
@@ -235,7 +253,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerInvalidPhone()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"real@example.com"</span>, phone_number: <span class="v-invalid">"undefined"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-invalid">"undefined"</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_003"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"USD"</span>
@@ -251,7 +269,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingValue()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_004"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"USD"</span>
@@ -267,7 +285,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingCurrency()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_005"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">value</span>: <span class="v">56</span>
@@ -283,7 +301,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerInvalidValue()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_006"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"USD"</span>
@@ -300,7 +318,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerInvalidCurrency()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_id</span>: <span class="v-str">"product_007"</span>
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-invalid">"123"</span>
@@ -317,7 +335,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingContentId()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"JPY"</span>
 <span class="k">value</span>: <span class="v-str">"400"</span>
@@ -335,7 +353,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingContentIdATC()">AddToCart</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"JPY"</span>
 <span class="k">value</span>: <span class="v-str">"400"</span>
@@ -353,7 +371,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-diag" onclick="triggerMissingContentIdMulti()">CompletePayment</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-str">"test@example.com"</span>, phone_number: <span class="v-str">"+16505551234"</span> }
+      <div class="payload"><span class="k">identify()</span>: { email: <span class="v-missing" data-pii="email">MISSING</span>, phone_number: <span class="v-missing" data-pii="phone_number">MISSING</span> }
 <span class="k">content_type</span>: <span class="v-str">"product"</span>
 <span class="k">currency</span>: <span class="v-str">"USD"</span>
 <span class="k">value</span>: <span class="v">150</span>
@@ -403,7 +421,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-fire" onclick="fire('Pageview')">ttq.page()</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="comment">// ttq.page() — no properties</span></div>
+      <div class="payload"><span class="comment">// identify(current inputs), then ttq.page() — no event properties</span></div>
     </div>
   </div>
 
@@ -543,7 +561,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
       <button class="btn-fire" onclick="fireCustomEvent()">Custom Event</button>
     </div>
     <div class="rule-right">
-      <div class="payload"><span class="comment">// ttq.track(eventName) — no properties</span></div>
+      <div class="payload"><span class="comment">// identify(current inputs), then ttq.track(eventName) — no event properties</span></div>
     </div>
   </div>
 </div>
@@ -636,7 +654,14 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   }
 
   // ---- Common Props ----
-  var GOOD_PII = { email: 'test@example.com', phone_number: '+16505551234' };
+  function getInputPII() {
+    var pii = {};
+    var email = document.getElementById('piiEmail').value.trim();
+    var phone = document.getElementById('piiPhone').value.trim();
+    if (email) pii.email = email;
+    if (phone) pii.phone_number = phone;
+    return pii;
+  }
   var GOOD_CONTENTS = [{ content_id: 'product_12345', content_type: 'product', content_name: 'Test Product', quantity: 1, price: 50 }];
 
   var GOOD_PROPS = {
@@ -655,25 +680,29 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   var TRAVEL_PROPS = { content_id: 'travel_001', content_type: 'hotel', currency: 'USD', value: 300, contents: [{ content_id: 'travel_001', content_type: 'hotel', quantity: 1, price: 300 }], query: 'test destination' };
 
   // ---- PII helper ----
-  function identifyGoodPII() { ttq.identify(GOOD_PII); }
+  function identifyGoodPII() { ttq.identify(getInputPII()); }
   function identifyNoPII() {} // intentionally no identify call
 
-  // ---- Render payloads on load ----
-  renderPayload('p-vc', GOOD_PROPS, GOOD_PII);
-  renderPayload('p-atc', GOOD_PROPS, GOOD_PII);
-  renderPayload('p-ic', GOOD_PROPS, GOOD_PII);
-  renderPayload('p-cp', GOOD_PROPS, GOOD_PII);
-  renderPayload('p-cs-cr', CS_PROPS, GOOD_PII);
-  renderPayload('p-cs-sf', CS_PROPS, GOOD_PII);
-  renderPayload('p-cs-sub', CS_PROPS, GOOD_PII);
-  renderPayload('p-auto-s', AUTO_PROPS, GOOD_PII);
-  renderPayload('p-auto-atw', AUTO_PROPS, GOOD_PII);
-  renderPayload('p-travel-s', TRAVEL_PROPS, GOOD_PII);
-  renderPayload('p-travel-cp', TRAVEL_PROPS, GOOD_PII);
+  // ---- Keep payload previews in sync with inputs ----
+  function refreshPIIPreviews() {
+    var pii = getInputPII();
+    ['p-vc', 'p-atc', 'p-ic', 'p-cp'].forEach(function(id) { renderPayload(id, GOOD_PROPS, pii); });
+    ['p-cs-cr', 'p-cs-sf', 'p-cs-sub'].forEach(function(id) { renderPayload(id, CS_PROPS, pii); });
+    ['p-auto-s', 'p-auto-atw'].forEach(function(id) { renderPayload(id, AUTO_PROPS, pii); });
+    ['p-travel-s', 'p-travel-cp'].forEach(function(id) { renderPayload(id, TRAVEL_PROPS, pii); });
+    document.querySelectorAll('[data-pii]').forEach(function(el) {
+      var value = pii[el.dataset.pii];
+      el.className = value ? 'v-str' : 'v-missing';
+      el.textContent = value ? JSON.stringify(value) : 'MISSING';
+    });
+  }
+  document.getElementById('piiEmail').addEventListener('input', refreshPIIPreviews);
+  document.getElementById('piiPhone').addEventListener('input', refreshPIIPreviews);
+  refreshPIIPreviews();
 
   // ---- Fire Funnel Events (Normal) ----
   function fire(event) {
-    if (event === 'Pageview') { ttq.page(); logEvent('Pageview', null); return; }
+    if (event === 'Pageview') { identifyGoodPII(); ttq.page(); logEvent('Pageview', null); return; }
     identifyGoodPII();
     ttq.track(event, GOOD_PROPS);
     logEvent(event, GOOD_PROPS);
@@ -689,6 +718,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
   // ---- Diagnostic: MISSING_VERTICAL_FUNNEL_EVENTS ----
   function triggerMissingFunnelEvents() {
+    identifyGoodPII();
     var p = { content_type: 'product', content_id: 'item_001' };
     ttq.track('ViewContent', p);
     logEvent('ViewContent [MISSING_VERTICAL_FUNNEL_EVENTS]', p);
@@ -704,7 +734,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
   // ---- Diagnostic: V2_INVALID_EMAIL ----
   function triggerInvalidEmail() {
-    ttq.identify({ email: 'undefined', phone_number: '+16505551234' });
+    ttq.identify(Object.assign(getInputPII(), { email: 'undefined' }));
     var p = { content_id: 'product_002', content_type: 'product', currency: 'USD', value: 89, contents: [{ content_id: 'product_002', quantity: 1, price: 89 }] };
     ttq.track('CompletePayment', p);
     logEvent('CompletePayment [V2_INVALID_EMAIL]', p);
@@ -712,7 +742,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
   // ---- Diagnostic: V2_INVALID_PHONE_NUMBER ----
   function triggerInvalidPhone() {
-    ttq.identify({ email: 'real@example.com', phone_number: 'undefined' });
+    ttq.identify(Object.assign(getInputPII(), { phone_number: 'undefined' }));
     var p = { content_id: 'product_003', content_type: 'product', currency: 'USD', value: 78, contents: [{ content_id: 'product_003', quantity: 1, price: 78 }] };
     ttq.track('CompletePayment', p);
     logEvent('CompletePayment [V2_INVALID_PHONE_NUMBER]', p);
@@ -786,16 +816,15 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
   // ---- Custom Event ----
   function fireCustomEvent() {
     var name = document.getElementById('customEventName').value || 'CustomEvent';
+    identifyGoodPII();
     ttq.track(name);
     logEvent(name + ' (custom)', null);
   }
 
   // ---- Diagnostic: V2_MULTI_ISSUE (real-world KE case) ----
   function triggerMultiIssueKE() {
-    // ttq.identify({ phone_number: 'invalid' });
-    identifyGoodPII();
-    // var p = { currency: 'KES', value: '94', contents: [{ order_id: '1400507' }], order_id: '1400507' };
-    var p = { currency: 'KES' , value: '94'};
+    ttq.identify({ phone_number: 'invalid' });
+    var p = { currency: 'KES', value: '94', contents: [{ order_id: '1400507' }], order_id: '1400507' };
     ttq.track('CompletePayment', p);
     logEvent('CompletePayment [V2_MULTI_ISSUE KE: MISSING_CONTENT_ID + INVALID_CONTENT_TYPE_FOR_TRAVEL + INVALID_PHONE + MISSING_EMAIL]', p);
   }
